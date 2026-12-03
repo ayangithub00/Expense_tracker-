@@ -16,11 +16,6 @@ def create(data: schemas.CategoryCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=409, detail="Category already exists")
     return crud.create_category(db, data)
 
-# Duplicate route kept from earlier setup (shadowed by the route above).
-@router.post("", response_model=schemas.CategoryOut , status_code=201)
-def create(data : schemas.CategoryCreate , db: Session = Depends(get_db)):
-    return crud.create_category(data,db)
-
 # Return all saved categories.
 @router.get("", response_model=list[schemas.CategoryOut])
 def list_all(db: Session = Depends(get_db)):
