@@ -31,14 +31,12 @@ def delete_expense(db: Session, expense: models.Expense):
     db.delete(expense)
     db.commit()
     
-# Query expenses with optional filters, newest-first sorting, and pagination.
+# Query expenses with optional filters and newest-first sorting.
 def list_expenses(
     db: Session,
     start_date=None,
     end_date=None,
     category_id=None,
-    offset: int = 0,
-    limit: int = 10,
 ):
     query = db.query(models.Expense)
     if start_date:
@@ -47,9 +45,4 @@ def list_expenses(
         query = query.filter(models.Expense.expense_date <= end_date)
     if category_id:
         query = query.filter(models.Expense.category_id == category_id)
-    return (
-        query.order_by(models.Expense.expense_date.desc(), models.Expense.id.desc())
-        .offset(offset)
-        .limit(limit)
-        .all()
-    )
+    return query.order_by(models.Expense.expense_date.desc(), models.Expense.id.desc()).all()

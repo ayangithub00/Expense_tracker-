@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from datetime import date
 
@@ -48,14 +48,12 @@ def delete(expense_id: int, db: Session = Depends(get_db)):
     crud.delete_expense(db, expense)
          
          
-# List expenses with optional date/category filters and pagination.
+# List expenses with optional date and category filters.
 @router.get("", response_model=list[schemas.ExpenseOut])
 def list_all(
     start_date: date | None = None,
     end_date: date | None = None,
     category_id: int | None = None,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
     return crud.list_expenses(
@@ -63,6 +61,4 @@ def list_all(
         start_date=start_date,
         end_date=end_date,
         category_id=category_id,
-        offset=(page - 1) * page_size,
-        limit=page_size,
     )

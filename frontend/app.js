@@ -3,8 +3,6 @@ const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8000" 
 const state = {
   categories: [],
   expenses: [],
-  page: 1,
-  pageSize: 10,
   editingId: null,
 };
 
@@ -34,11 +32,7 @@ const els = {
   filterEnd: document.getElementById("filter-end"),
   filterCategory: document.getElementById("filter-category"),
   clearFiltersBtn: document.getElementById("clear-filters-btn"),
-  pageSize: document.getElementById("page-size"),
   expensesTbody: document.getElementById("expenses-tbody"),
-  prevPageBtn: document.getElementById("prev-page-btn"),
-  nextPageBtn: document.getElementById("next-page-btn"),
-  pageInfo: document.getElementById("page-info"),
 };
 
 let alertTimer = null;
@@ -202,7 +196,7 @@ function renderCategories() {
     .join("");
 }
 
-// Render the expenses table rows and update pagination button states.
+// Render the expenses table rows.
 function renderExpenses() {
   if (state.expenses.length === 0) {
     els.expensesTbody.innerHTML =
@@ -231,10 +225,6 @@ function renderExpenses() {
       })
       .join("");
   }
-
-  els.pageInfo.textContent = `Page ${state.page}`;
-  els.prevPageBtn.disabled = state.page <= 1;
-  els.nextPageBtn.disabled = state.expenses.length < state.pageSize;
 }
 
 // Render the spending-by-category horizontal bar breakdown.
@@ -270,22 +260,15 @@ async function loadCategories() {
   renderCategories();
 }
 
-// Fetch filtered and paginated expenses from the backend.
+// Fetch filtered expenses from the backend.
 async function loadExpenses() {
-  const params = new URLSearchParams({
-    page: String(state.page),
-    page_size: String(state.pageSize),
-  });
+  const params = new URLSearchParams();
   if (els.filterStart.value) params.set("start_date", els.filterStart.value);
   if (els.filterEnd.value) params.set("end_date", els.filterEnd.value);
   if (els.filterCategory.value) params.set("category_id", els.filterCategory.value);
 
-  const rows = await apiRequest(`/expenses?${params.toString()}`);
-  if (rows.length === 0 && state.page > 1) {
-    state.page -= 1;
-    return loadExpenses();
-  }
-  state.expenses = rows;
+  const query = params.toString() ? `?${params.toString()}` : "";
+  state.expenses = await apiRequest(`/expenses${query}`);
   renderExpenses();
 }
 
@@ -379,7 +362,6 @@ els.expenseForm.addEventListener("submit", async (e) => {
       });
       els.expenseForm.reset();
       els.expenseDate.value = todayISO();
-      state.page = 1;
       showAlert("Expense added.", "success");
     }
     await Promise.all([loadExpenses(), loadSummary()]);
@@ -463,7 +445,6 @@ els.expensesTbody.addEventListener("click", async (e) => {
 els.filterForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   clearAlert();
-  state.page = 1;
   try {
     await Promise.all([loadExpenses(), loadSummary()]);
   } catch (err) {
@@ -476,38 +457,8 @@ els.clearFiltersBtn.addEventListener("click", async () => {
   els.filterStart.value = "";
   els.filterEnd.value = "";
   els.filterCategory.value = "";
-  state.page = 1;
   try {
     await Promise.all([loadExpenses(), loadSummary()]);
-  } catch (err) {
-    showAlert(err.message);
-  }
-});
-
-els.pageSize.addEventListener("change", async () => {
-  state.pageSize = Number(els.pageSize.value);
-  state.page = 1;
-  try {
-    await loadExpenses();
-  } catch (err) {
-    showAlert(err.message);
-  }
-});
-
-els.prevPageBtn.addEventListener("click", async () => {
-  if (state.page <= 1) return;
-  state.page -= 1;
-  try {
-    await loadExpenses();
-  } catch (err) {
-    showAlert(err.message);
-  }
-});
-
-els.nextPageBtn.addEventListener("click", async () => {
-  state.page += 1;
-  try {
-    await loadExpenses();
   } catch (err) {
     showAlert(err.message);
   }

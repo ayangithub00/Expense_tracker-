@@ -12,7 +12,6 @@ You can add categories, save your expenses, edit or delete them, and see your mo
 - **Add Expenses:** Save an expense with a title, amount, date, category, and an optional note.
 - **Edit or Delete Expenses:** Change any detail of an expense or remove it.
 - **Filter Expenses:** Search expenses by start date, end date, or category.
-- **Pagination:** View expenses page by page (10, 20, or 50 items per page).
 - **See Summaries:**
   - Total money spent in a selected month (`YYYY-MM`).
   - Total money spent in each category.
@@ -52,7 +51,7 @@ expense_tracker/
 │   └── app.js               # Sends requests to the API and updates the page
 ├── tests/
 │   ├── conftest.py          # Creates a clean temporary database for tests
-│   └── test_expense.py      # 12 automated tests for the API
+│   └── test_expense.py      # 11 automated tests for the API
 ├── pytest.ini               # Pytest settings
 └── requirements.txt         # Needed Python packages
 ```
@@ -119,7 +118,7 @@ The tests use an in-memory SQLite database (`tests/conftest.py`), so they do not
 - `DELETE /categories/{category_id}` — Delete a category (only if no expense uses it)
 
 ### Expenses
-- `GET /expenses` — List expenses (supports `start_date`, `end_date`, `category_id`, `page`, `page_size`)
+- `GET /expenses` — List expenses (supports `start_date`, `end_date`, `category_id`)
 - `POST /expenses` — Create a new expense
 - `GET /expenses/{expense_id}` — Get one expense by ID
 - `PATCH /expenses/{expense_id}` — Update part of an expense
