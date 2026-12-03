@@ -1,7 +1,9 @@
+# Helper to create a category via API and return its ID.
 def make_category(client, name="food"):
     return client.post("/categories", json={"name": name}).json()["id"]
 
 
+# Helper to build a sample expense request payload.
 def expense_body(category_id, amount=150):
     return {
         "title": "Lunch",
@@ -11,6 +13,7 @@ def expense_body(category_id, amount=150):
     }
 
 
+# Verify creating a valid expense returns 201 and the saved title.
 def test_create_expense(client):
     cat_id = make_category(client)
     response = client.post("/expenses", json=expense_body(cat_id))
@@ -18,23 +21,27 @@ def test_create_expense(client):
     assert response.json()["title"] == "Lunch"
 
 
+# Verify negative amounts are rejected with 422 validation error.
 def test_negative_amount(client):
     cat_id = make_category(client)
     response = client.post("/expenses", json=expense_body(cat_id, amount=-5))
     assert response.status_code == 422
 
 
+# Verify creating an expense with a non-existent category returns 404.
 def test_invalid_category(client):
     response = client.post("/expenses", json=expense_body(999))
     assert response.status_code == 404
 
 
+# Verify creating a category with a duplicate name returns 409 conflict.
 def test_duplicate_category(client):
     client.post("/categories", json={"name": "food"})
     response = client.post("/categories", json={"name": "food"})
     assert response.status_code == 409
 
 
+# Verify monthly summary returns the correct sum for a given month.
 def test_monthly_summary(client):
     cat_id = make_category(client)
     client.post("/expenses", json=expense_body(cat_id, amount=150))
@@ -42,6 +49,7 @@ def test_monthly_summary(client):
     assert response.status_code == 200
     assert float(response.json()["total"]) == 150
     
+# Helper to create an expense via API and return its ID.
 def create_expense(client, cat_id, amount=150, date="2026-12-02", title="Lunch"):
     body = {
         "title": title,
@@ -52,6 +60,7 @@ def create_expense(client, cat_id, amount=150, date="2026-12-02", title="Lunch")
     return client.post("/expenses", json=body).json()["id"]
 
 
+# Verify listing expenses filtered by category_id returns only matching items.
 def test_list_filter_by_category(client):
     food = make_category(client, "food")
     travel = make_category(client, "travel")
@@ -64,6 +73,7 @@ def test_list_filter_by_category(client):
     assert response.json()[0]["category_id"] == food
 
 
+# Verify listing expenses filtered by start_date and end_date returns only in-range items.
 def test_list_filter_by_date_range(client):
     cat_id = make_category(client)
     create_expense(client, cat_id, date="2026-11-10")
@@ -74,6 +84,7 @@ def test_list_filter_by_date_range(client):
     assert response.json()[0]["expense_date"] == "2026-12-10"
 
 
+# Verify page and page_size parameters split expenses across pages.
 def test_pagination(client):
     cat_id = make_category(client)
     for i in range(3):
@@ -85,6 +96,7 @@ def test_pagination(client):
     assert len(response.json()) == 1
 
 
+# Verify PATCH updates only provided fields and leaves other fields unchanged.
 def test_patch_expense(client):
     cat_id = make_category(client)
     exp_id = create_expense(client, cat_id)
@@ -95,6 +107,7 @@ def test_patch_expense(client):
     assert float(response.json()["amount"]) == 150  # untouched
 
 
+# Verify deleting an expense removes it so subsequent GET returns 404.
 def test_delete_expense(client):
     cat_id = make_category(client)
     exp_id = create_expense(client, cat_id)
@@ -103,6 +116,7 @@ def test_delete_expense(client):
     assert client.get(f"/expenses/{exp_id}").status_code == 404
 
 
+# Verify deleting a category that still has expenses returns 409 conflict.
 def test_delete_category_in_use(client):
     cat_id = make_category(client)
     create_expense(client, cat_id)
@@ -110,6 +124,7 @@ def test_delete_category_in_use(client):
     assert client.delete(f"/categories/{cat_id}").status_code == 409
 
 
+# Verify deleting an unused category returns 204 and missing ID returns 404.
 def test_delete_empty_category(client):
     cat_id = make_category(client)
     assert client.delete(f"/categories/{cat_id}").status_code == 204

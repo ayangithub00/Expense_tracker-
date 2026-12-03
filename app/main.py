@@ -28,6 +28,7 @@ FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
+    # Serve the main frontend HTML page at the root URL.
     @app.get("/", include_in_schema=False)
     def serve_frontend():
         return FileResponse(FRONTEND_DIR / "index.html")

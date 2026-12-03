@@ -15,10 +15,12 @@ engine = create_engine(
 TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
+# Provide a FastAPI TestClient backed by a fresh in-memory SQLite database per test.
 @pytest.fixture
 def client():
     Base.metadata.create_all(bind=engine)
 
+    # Override get_db so tests use the in-memory database instead of expenses.db.
     def override_get_db():
         db = TestingSession()
         try:

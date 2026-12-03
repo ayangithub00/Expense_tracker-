@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app import models
 
 
+# Calculate the total expense amount for a given YYYY-MM month.
 def get_monthly_total(db, month: str):
     year, mon = month.split("-")
     total = (
@@ -18,6 +19,7 @@ def get_monthly_total(db, month: str):
     return total or Decimal("0")
 
 
+# Sum expenses grouped by category name with optional start and end date filters.
 def get_category_totals(db: Session, start_date=None, end_date=None):
     query = (
         db.query(models.Category.name, func.sum(models.Expense.amount))

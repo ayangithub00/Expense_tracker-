@@ -43,6 +43,7 @@ const els = {
 
 let alertTimer = null;
 
+// Return today's local date in YYYY-MM-DD format.
 function todayISO() {
   const now = new Date();
   const y = now.getFullYear();
@@ -51,10 +52,12 @@ function todayISO() {
   return `${y}-${m}-${d}`;
 }
 
+// Return the current local month in YYYY-MM format.
 function currentMonthISO() {
   return todayISO().slice(0, 7);
 }
 
+// Format a numeric amount to two decimal places for display.
 function formatMoney(value) {
   const num = Number(value);
   if (Number.isNaN(num)) return "0.00";
@@ -64,6 +67,7 @@ function formatMoney(value) {
   });
 }
 
+// Escape HTML special characters in user text to prevent XSS.
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -73,6 +77,7 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+// Show an error or success banner at the top of the page.
 function showAlert(message, type = "error") {
   clearTimeout(alertTimer);
   els.alertBox.textContent = message;
@@ -84,16 +89,19 @@ function showAlert(message, type = "error") {
   }
 }
 
+// Hide the alert banner and clear any pending auto-hide timer.
 function clearAlert() {
   clearTimeout(alertTimer);
   els.alertBox.className = "alert hidden";
 }
 
+// Update the connection status badge in the header.
 function setStatus(online) {
   els.statusPill.textContent = online ? "Connected" : "Backend offline";
   els.statusPill.className = `status-pill ${online ? "online" : "offline"}`;
 }
 
+// Send a JSON request to the FastAPI backend and format any API errors.
 async function apiRequest(path, options = {}) {
   let response;
   try {
@@ -136,11 +144,13 @@ async function apiRequest(path, options = {}) {
   return data;
 }
 
+// Look up a category name by its numeric ID.
 function categoryNameById(id) {
   const match = state.categories.find((c) => c.id === id);
   return match ? match.name : `Category #${id}`;
 }
 
+// Populate category dropdowns and the category chips list.
 function renderCategories() {
   const prevFormVal = els.categoryId.value;
   const prevFilterVal = els.filterCategory.value;
@@ -192,6 +202,7 @@ function renderCategories() {
     .join("");
 }
 
+// Render the expenses table rows and update pagination button states.
 function renderExpenses() {
   if (state.expenses.length === 0) {
     els.expensesTbody.innerHTML =
@@ -226,6 +237,7 @@ function renderExpenses() {
   els.nextPageBtn.disabled = state.expenses.length < state.pageSize;
 }
 
+// Render the spending-by-category horizontal bar breakdown.
 function renderCategorySummary(rows) {
   if (!rows || rows.length === 0) {
     els.categorySummaryList.innerHTML = '<p class="muted small">No expenses in this range.</p>';
@@ -252,11 +264,13 @@ function renderCategorySummary(rows) {
     .join("");
 }
 
+// Fetch all categories from the backend and re-render category UI.
 async function loadCategories() {
   state.categories = await apiRequest("/categories");
   renderCategories();
 }
 
+// Fetch filtered and paginated expenses from the backend.
 async function loadExpenses() {
   const params = new URLSearchParams({
     page: String(state.page),
@@ -275,6 +289,7 @@ async function loadExpenses() {
   renderExpenses();
 }
 
+// Fetch monthly total and category totals from the summary endpoints.
 async function loadSummary() {
   const month = els.summaryMonth.value || currentMonthISO();
   const monthlyPromise = apiRequest(`/summary/monthly?month=${encodeURIComponent(month)}`);
@@ -301,11 +316,13 @@ async function loadSummary() {
   renderCategorySummary(byCategory);
 }
 
+// Reload categories, expenses, and summary panels together.
 async function refreshAll() {
   await loadCategories();
   await Promise.all([loadExpenses(), loadSummary()]);
 }
 
+// Fill the form with an existing expense to switch into edit mode.
 function enterEditMode(expense) {
   state.editingId = expense.id;
   els.formHeading.textContent = "Edit Expense";
@@ -320,6 +337,7 @@ function enterEditMode(expense) {
   els.title.focus();
 }
 
+// Reset the form back to Add Expense mode.
 function exitEditMode() {
   state.editingId = null;
   els.formHeading.textContent = "Add Expense";
@@ -504,6 +522,7 @@ els.summaryMonth.addEventListener("change", async () => {
   }
 });
 
+// Set default dates and load initial data when the page opens.
 async function init() {
   els.expenseDate.value = todayISO();
   els.summaryMonth.value = currentMonthISO();
