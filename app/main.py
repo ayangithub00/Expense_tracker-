@@ -6,10 +6,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import models
-from app.database import Base, engine
 from app.routers import categories, expenses, summary
 
-Base.metadata.create_all(bind=engine)
+
 
 app = FastAPI(title="Expense Tracker")
 
