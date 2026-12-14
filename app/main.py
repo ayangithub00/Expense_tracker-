@@ -1,16 +1,36 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI , Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-
+import time , logging
 from app import models
 from app.routers import categories, expenses, summary
 
 
 
 app = FastAPI(title="Expense Tracker")
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = (time.perf_counter() - start) * 1000
+
+    logger.info(
+        "%s %s %s %.1fms",
+        request.method,
+        request.url.path,
+        response.status_code,
+        duration_ms,
+    )
+    response.headers["X-Process-Time"] = f"{duration_ms:.1f}ms"
+    return response
+    
 
 app.add_middleware(
     CORSMiddleware,
